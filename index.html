@@ -68,7 +68,11 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    // Import Firebase functions
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+  
     const firebaseConfig = {
       apiKey: "AIzaSyDH1-mosFOWrFn2s9TGGIh0x_sYQcnYDQQ",
       authDomain: "esp32-a7c4c.firebaseapp.com",
@@ -78,32 +82,37 @@
       messagingSenderId: "522492353931",
       appId: "1:522492353931:web:84ad384e45e77fe215a38e"
     };
-
-    const app = firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-
+  
+    // Init Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+  
+    // UI elements
     const tempEl = document.getElementById('temp');
     const humEl = document.getElementById('hum');
     const onBtn = document.getElementById('onBtn');
     const offBtn = document.getElementById('offBtn');
     const statusEl = document.getElementById('status');
-
-    db.ref('/house/Temp').on('value', snapshot => {
+  
+    // Listen for temperature
+    onValue(ref(db, '/house/Temp'), snapshot => {
       const val = snapshot.val();
       tempEl.textContent = val !== null ? val : "--";
     });
-
-    db.ref('/house/Hum').on('value', snapshot => {
+  
+    // Listen for humidity
+    onValue(ref(db, '/house/Hum'), snapshot => {
       const val = snapshot.val();
       humEl.textContent = val !== null ? val : "--";
     });
-
-    db.ref('/house/pump').on('value', snapshot => {
+  
+    // Listen for pump state
+    onValue(ref(db, '/house/pump'), snapshot => {
       const state = snapshot.val();
-      if (state === 1) {
+      if (state === 1 || state === "1") {
         statusEl.textContent = "💦 Pump Status: ON";
         statusEl.style.color = "#28a745";
-      } else if (state === 0) {
+      } else if (state === 0 || state === "0") {
         statusEl.textContent = "💦 Pump Status: OFF";
         statusEl.style.color = "#dc3545";
       } else {
@@ -111,14 +120,15 @@
         statusEl.style.color = "#000";
       }
     });
-
+  
+    // Control pump
     onBtn.addEventListener('click', () => {
-      db.ref('/house/pump').set(1);
+      set(ref(db, '/house/pump'), 1);
     });
-
+  
     offBtn.addEventListener('click', () => {
-      db.ref('/house/pump').set(0);
+      set(ref(db, '/house/pump'), 0);
     });
-  </script>
+  </script>  
 </body>
 </html>
