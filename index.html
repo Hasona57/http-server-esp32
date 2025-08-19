@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>ESP32 Remote Monitor</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #f0f0f0;
+    }
+
+    .container {
+      margin-top: 50px;
+      background: white;
+      padding: 20px;
+      display: inline-block;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #aaa;
+    }
+
+    .reading {
+      font-size: 24px;
+      margin: 10px 0;
+    }
+
+    .btn-group {
+      margin-top: 20px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 18px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #onBtn {
+      background-color: #28a745;
+      color: white;
+    }
+
+    #offBtn {
+      background-color: #dc3545;
+      color: white;
+    }
+
+    #status {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>ESP32 DHT22 Monitor</h2>
+    <div class="reading">🌡️ Temperature: <span id="temp">--</span> °C</div>
+    <div class="reading">💧 Humidity: <span id="hum">--</span> %</div>
+
+    <div class="btn-group">
+      <button id="onBtn">Turn Pump ON</button>
+      <button id="offBtn">Turn Pump OFF</button>
+      <div id="status">💦 Pump Status: Unknown</div>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDH1-mosFOWrFn2s9TGGIh0x_sYQcnYDQQ",
+      authDomain: "esp32-a7c4c.firebaseapp.com",
+      databaseURL: "https://esp32-a7c4c-default-rtdb.firebaseio.com",
+      projectId: "esp32-a7c4c",
+      storageBucket: "esp32-a7c4c.firebasestorage.app",
+      messagingSenderId: "522492353931",
+      appId: "1:522492353931:web:84ad384e45e77fe215a38e"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const tempEl = document.getElementById('temp');
+    const humEl = document.getElementById('hum');
+    const onBtn = document.getElementById('onBtn');
+    const offBtn = document.getElementById('offBtn');
+    const statusEl = document.getElementById('status');
+
+    db.ref('/house/Temp').on('value', snapshot => {
+      const val = snapshot.val();
+      tempEl.textContent = val !== null ? val : "--";
+    });
+
+    db.ref('/house/Hum').on('value', snapshot => {
+      const val = snapshot.val();
+      humEl.textContent = val !== null ? val : "--";
+    });
+
+    db.ref('/house/pump').on('value', snapshot => {
+      const state = snapshot.val();
+      if (state === 1) {
+        statusEl.textContent = "💦 Pump Status: ON";
+        statusEl.style.color = "#28a745";
+      } else if (state === 0) {
+        statusEl.textContent = "💦 Pump Status: OFF";
+        statusEl.style.color = "#dc3545";
+      } else {
+        statusEl.textContent = "💦 Pump Status: Unknown";
+        statusEl.style.color = "#000";
+      }
+    });
+
+    onBtn.addEventListener('click', () => {
+      db.ref('/house/pump').set(1);
+    });
+
+    offBtn.addEventListener('click', () => {
+      db.ref('/house/pump').set(0);
+    });
+  </script>
+</body>
+</html>
